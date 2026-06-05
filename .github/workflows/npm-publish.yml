@@ -1,26 +1,21 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
-
 name: Npm Publish
+
+# Publishes to the public npm registry (npmjs.org) when a GitHub Release is
+# published, via the org's shared public-npm publish workflow. Tests are
+# skipped here (this repo's mocha suite isn't run on publish); the build runs
+# as part of the shared workflow. verify-tag is off because releases may use a
+# non-`vX.Y.Z` tag — the published version is whatever package.json holds.
 
 on:
   release:
     types: [published]
 
 jobs:
-  publish-npm:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org/
-      - run: npm ci
-      - run: npm run build
-      - run: npm publish --access public
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  publish:
+    uses: Volare-Consulting-Software/.github/.github/workflows/publish-npm-public.yml@main
+    with:
+      node-version: "20"
+      skip-tests: true
+      verify-tag: false
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
